@@ -1,0 +1,9 @@
+{
+  "name": "ai-text-humanizer",
+  "version": "0.1.0",
+  "description": "Find and fix signs of AI writing in Markdown, and check that a rewrite kept the facts.",
+  "author": { "name": "NHTanvir", "url": "https://github.com/NHTanvir" },
+  "homepage": "https://github.com/NHTanvir/ai-text-humanizer-skill",
+  "repository": "https://github.com/NHTanvir/ai-text-humanizer-skill",
+  "license": "MIT"
+}
