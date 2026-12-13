@@ -1,0 +1,336 @@
+# Signs of AI writing in English.
+#
+# weak_alone  normal in human writing: reported only next to a strong sign or two other weak ones
+# words       whole words; each different word counts as one sign
+# regex       Python regular expressions, case-insensitive. Keep every repeat bounded, like {1,60}
+# kinds       only in these blocks: paragraph, heading, item, row
+# markup      match the text with its ** marks and brackets
+#
+# Blocks reach the regex as one line with single spaces and straight apostrophes. U+FFFC stands for inline code or a URL.
+# The tests check that "before" is found by its own pattern and that "after" is clean.
+
+[[pattern]]
+id = "chatbot-opener"
+group = "chatbot leftovers"
+why = "The first words of a chat reply were pasted along with the text."
+regex = ['''^(?:certainly|absolutely|of course|sure(?: thing)?|great question|good question)!''', '''^(?:here is|here's) (?:the|your|a|an) (?:revised|updated|rewritten|polished|improved|refined) (?:version|draft|text)\b''']
+fix = "Delete it and start with the content."
+before = "Certainly! The config file has three sections."
+after = "The config file has three sections."
+
+[[pattern]]
+id = "chatbot-closer"
+group = "chatbot leftovers"
+why = "The closing offer of a chat reply means nothing to a reader of a document."
+regex = ['''\bI hope (?:this|that) helps\b''', '''\blet me know if you(?:'d| would) like (?:me|any)\b''', '''\bwould you like me to\b''', '''\bI can also (?:help you|provide|create|draft) [^.!?]{1,60} if you(?:'d| would) like\b''']
+fix = "Delete the offer."
+before = "Restart the server. I hope this helps!"
+after = "Restart the server."
+
+[[pattern]]
+id = "model-self-reference"
+group = "chatbot leftovers"
+why = "The model talks about itself."
+regex = ['''\bas an? (?:AI|artificial intelligence)(?: language)? (?:model|assistant)\b''', '''\bas a large language model, I\b''', '''\bmy (?:knowledge|training) (?:cutoff|cut-off)\b''', '''\bI (?:do not|don't|cannot|can't) (?:have access to|access) real-time\b''']
+fix = "Delete the sentence, and check the claim it was hedging."
+before = "As an AI language model, I can't test this command."
+after = "We have not tested this command."
+
+[[pattern]]
+id = "knowledge-hedge"
+group = "chatbot leftovers"
+why = "The text excuses a gap in the model's knowledge instead of giving a source."
+regex = ['''\bas of my (?:last|latest) (?:update|training|knowledge)\b''', '''\bwhile (?:specific|exact) details (?:are|remain) (?:limited|scarce|unclear|not (?:widely|publicly))\b''', '''\bbased on (?:the )?(?:publicly )?available information\b''']
+fix = "Look the fact up and state it, or leave it out."
+before = "While specific details are limited, the tool was released in 2021."
+after = "The tool was released in 2021."
+
+[[pattern]]
+id = "citation-leftover"
+group = "chatbot leftovers"
+why = "Internal citation marks of a chat tool were copied into the text."
+regex = ['''\boaicite\b''', '''\bcontentReference\b''', '''\boai_citation\b''', '''\bturn\d{1,3}(?:search|view|news|fetch)\d{1,3}\b''']
+fix = "Replace it with a link to the real source, or delete it."
+before = "The limit is 100 requests. turn0search3"
+after = "The limit is 100 requests."
+
+[[pattern]]
+id = "unfilled-placeholder"
+group = "chatbot leftovers"
+why = "A blank of a template was never filled in."
+markup = true
+regex = ['''\[(?:your|insert|add)(?: the| a| your)? (?:full )?(?:name|company|company name|job title|title|date|number|email|email address|phone number|statistic|source|city)(?: here)?\](?![\[(:￻])''']
+fix = "Fill it in, or remove the sentence."
+before = "Contact [Your Name] for access."
+after = "Contact the platform team for access."
+
+[[pattern]]
+id = "not-x-but-y"
+group = "sentence shapes"
+why = "It denies something nobody said, only to make the next claim sound bigger."
+regex = ['''(?:\bnot|n't) (?:just|merely|simply) [^.!?;]{1,80}[,;:—–-] ?(?:it's|it is|they're|they are|this is|that's|we're|but)\b''', '''(?:\bnot|n't) (?:just|merely|simply) [^.!?;]{1,80}[.] (?:it's|it is|they're|they are|this is) ''', '''(?:\bnot|n't) about [^.!?;]{1,60}[,;.—–-] ?(?:it's|it is|they're) about\b''']
+fix = "State the second half directly and drop the contrast."
+before = "It's not just a feature, it's a shift in how teams work."
+after = "Teams can now edit the same file at once."
+
+[[pattern]]
+id = "more-than-just"
+group = "sentence shapes"
+why = "The same contrast in a shorter form."
+weak_alone = true
+regex = ['''\bmore than just an?\b''', '''\bnot only [^.!?]{1,80} but (?:also )?\b''']
+fix = "Say what it is."
+before = "It is more than just a cache."
+after = "It is a cache with a query API."
+
+[[pattern]]
+id = "no-x-no-y-just-z"
+group = "sentence shapes"
+why = "A slogan rhythm that takes the place of a description."
+regex = ['''\bno [^.,!?]{2,30}[.,] no [^.,!?]{2,30}[.,—] ?(?:just|only) ''']
+fix = "Name what is needed and what is not, in one plain sentence."
+before = "No setup. No hassle. Just results."
+after = "It runs without a config file."
+
+[[pattern]]
+id = "staged-question"
+group = "sentence shapes"
+why = "A question the writer answers at once. It delays the point."
+regex = ['''(?:^|(?<=[.!?] ))(?:the|and the|but the) (?:result|best part|catch|kicker|twist|takeaway|answer|upside)\? ''']
+fix = "Turn the question and its answer into one statement."
+before = "We cached the query. The result? Pages load faster."
+after = "We cached the query, and pages load faster."
+
+[[pattern]]
+id = "staged-reveal"
+group = "sentence shapes"
+why = "The sentence announces a point instead of making it."
+regex = ['''\b(?:here's|here is) (?:the thing|the kicker|the twist|the catch|why (?:it|that|this) matters|what most people miss)\b''', '''\blet that sink in\b''', '''\bmake no mistake\b''', '''\blet's be (?:honest|real)\b''']
+fix = "Delete the announcement and keep the point."
+before = "Here's the thing: retries hide real errors."
+after = "Retries hide real errors."
+
+[[pattern]]
+id = "empty-closer"
+group = "sentence shapes"
+why = "A closing line that repeats the mood and adds no information."
+regex = ['''\band that(?:'s| is| makes| made) (?:what makes )?all the difference\b''', '''\bthat's where [^.!?]{1,40} comes in\b''', '''\band that's (?:exactly )?the (?:point|beauty of it)\b''', '''\bthe possibilities are endless\b''', '''\bonly time will tell\b''']
+fix = "End on the last fact."
+before = "The cache is shared, and that makes all the difference."
+after = "The cache is shared between workers."
+
+[[pattern]]
+id = "signposting"
+group = "sentence shapes"
+why = "The text talks about itself instead of starting."
+regex = ['''\blet's (?:dive (?:in|into|deeper)|delve|unpack|break (?:it|this) down)\b''', '''\bwithout further ado\b''', '''\bbuckle up\b''', '''\bin this (?:article|post|guide|section),? (?:we will|we'll|you will|you'll|I will|I'll) (?:dive|delve|embark|unpack)\b''']
+fix = "Delete it and start with the first real sentence."
+before = "Let's dive into the settings. Each one has a default."
+after = "Each setting has a default."
+
+[[pattern]]
+id = "participle-tail"
+group = "sentence shapes"
+why = "An -ing phrase at the end claims importance without evidence."
+regex = [''', (?:highlighting|underscoring|showcasing|emphasi[sz]ing|cementing|solidifying|fostering|symboli[sz]ing) (?:the|its|their|his|her|our|a|an|how)\b''']
+fix = "Cut the phrase, or give the evidence in its own sentence."
+before = "The release added 12 checks, underscoring its commitment to quality."
+after = "The release added 12 checks."
+
+[[pattern]]
+id = "adjective-triple"
+group = "sentence shapes"
+why = "Three adjectives in a row often stand in for one exact word."
+weak_alone = true
+regex = ['''\b[a-z]{2,16}(?:ive|ful|ous|able|ible|less|ant|ent|ic|al|ast|ern), [a-z]{2,16}(?:ive|ful|ous|able|ible|less|ant|ent|ic|al|ast|ern|ure),? and [a-z]{2,16}(?:ive|ful|ous|able|ible|less|ant|ent|ic|al|ern|ure)\b''']
+fix = "Keep the one you can prove."
+before = "It is a powerful, reliable, and intuitive tool."
+after = "It is a reliable tool."
+
+[[pattern]]
+id = "ai-vocabulary"
+group = "words"
+why = "These words became much more common in text written with chat assistants."
+words = ["delve", "delves", "delved", "delving", "tapestry", "tapestries", "testament to", "ever-evolving", "ever-changing", "multifaceted", "game-changer", "game-changers", "game-changing", "treasure trove", "in the realm of", "bustling", "unparalleled", "meticulous", "meticulously", "a beacon of", "embark on", "embarks on", "embarking on", "interplay between"]
+fix = "Use the plain word you would say aloud."
+before = "This guide delves into caching."
+after = "This guide explains caching."
+
+[[pattern]]
+id = "soft-vocabulary"
+group = "words"
+why = "Useful words that lose their meaning when they pile up."
+weak_alone = true
+words = ["robust", "seamless", "seamlessly", "leverage", "leverages", "leveraging", "crucial", "pivotal", "comprehensive", "streamline", "streamlines", "streamlined", "streamlining", "foster", "fosters", "fostering", "holistic", "nuanced", "vibrant", "intricate", "elevate", "elevates", "empower", "empowers", "empowering", "showcase", "showcases", "showcasing", "facilitate", "facilitates", "utilize", "utilizes", "utilizing", "paramount", "synergy", "transformative", "innovative", "cutting-edge", "invaluable", "effortlessly", "myriad", "plethora", "landscape", "enhance", "enhances", "enhancing"]
+fix = "Say what it does, or cut the word."
+before = "A robust way to leverage logs."
+after = "A way to search logs."
+
+[[pattern]]
+id = "inflated-importance"
+group = "inflation"
+why = "It tells the reader that something matters instead of showing it."
+regex = ['''\b(?:stands|stand|serves|serve|stood|served) as an? (?:powerful |stark |constant |lasting )?(?:testament|reminder|symbol|beacon|cornerstone)\b''', '''\bplay(?:s|ed|ing)? an? (?:crucial|vital|pivotal|critical|instrumental) role\b''', '''\bmark(?:s|ed|ing)? a (?:pivotal|significant|major|new) (?:moment|shift|milestone|chapter|turning point|era)\b''', '''\b(?:a|an) (?:lasting|indelible|enduring) (?:mark|impact|legacy) on\b''']
+fix = "Give the effect or the number. If there is none, cut the sentence."
+before = "Caching plays a crucial role in performance."
+after = "Caching cut the load time from 900 ms to 200 ms."
+
+[[pattern]]
+id = "copula-dodge"
+group = "inflation"
+why = "\"Serves as\" where \"is\" would do."
+weak_alone = true
+regex = ['''\b(?:serves|stands|served|stood) as (?:a|an|the)\b''', '''\bboasts (?:a|an|over|more than)\b''']
+fix = "Write \"is\" or \"has\"."
+before = "The README serves as the manual."
+after = "The README is the manual."
+
+[[pattern]]
+id = "todays-world-opener"
+group = "inflation"
+why = "An opening that would fit any text."
+regex = ['''\bin today's (?:[a-z-]{2,20},? ){0,3}(?:world|landscape|age|era|environment|society|market)\b''', '''\bin an (?:era|age) (?:of|where|when)\b''', '''\bin the (?:fast-paced|rapidly (?:evolving|changing)) (?:world|field|landscape) of\b''', '''\bgone are the days\b''']
+fix = "Delete it. The next sentence is usually the real opening."
+before = "In today's fast-paced digital world, backups fail."
+after = "Backups fail."
+
+[[pattern]]
+id = "sales-talk"
+group = "inflation"
+why = "Advertising phrases that promise and don't describe."
+regex = ['''\bto the next level\b''', '''\bunlock(?:s|ing)? the (?:full |true )?(?:potential|power) of\b''', '''\bharness(?:es|ing)? the (?:full |true )?(?:potential|power) of\b''', '''\bsupercharge (?:your|the)\b''', '''\brevolutioni[sz](?:e|es|ing) (?:the way|how|your)\b''', '''\bsay goodbye to\b''', '''\blook no further\b''', '''\bseamless (?:user )?experience\b''']
+fix = "Describe what the reader can do now that they couldn't before."
+before = "Take your workflow to the next level."
+after = "Run the checks on every commit."
+
+[[pattern]]
+id = "travel-brochure"
+group = "inflation"
+why = "Stock scenery from travel and company pages."
+regex = ['''\bnestled (?:in|between|among|at|within)\b''', '''\brich (?:cultural )?(?:heritage|tapestry|history and)\b''', '''\bbreathtaking\b''', '''\bmust-(?:visit|see)\b''']
+fix = "Give the place, the date or the size."
+before = "The office is nestled in the old harbour."
+after = "The office is in the old harbour."
+
+[[pattern]]
+id = "challenges-and-future"
+group = "inflation"
+why = "A stock ending about unnamed challenges and a bright future."
+regex = ['''\bdespite (?:these|its|their|the many) challenges\b''', '''\bthe future (?:looks|is) (?:bright|promising)\b''', '''\b(?:exciting|bright) (?:times|future) (?:lies? |is |are )?ahead\b''', '''\bpoised (?:to (?:shape|transform|redefine|reshape)|for (?:continued )?(?:growth|success))\b''']
+fix = "Name the problem and the next step, or stop earlier."
+before = "Despite these challenges, the project keeps growing."
+after = "The project still lacks Windows support."
+
+[[pattern]]
+id = "vague-source"
+group = "evidence"
+why = "It borrows authority from people it doesn't name."
+weak_alone = true
+regex = ['''\b(?:experts|critics|observers|analysts|researchers|many) (?:argue|believe|suggest|say|agree|note)\b''', '''\b(?:studies|research|industry reports|surveys) (?:show|shows|suggest|suggests|indicate|indicates)\b''', '''\bis widely (?:regarded|considered|recognized|recognised)\b''']
+fix = "Name the source and link it, or remove the claim."
+before = "Experts agree that tests help."
+after = "Tests caught 9 of the 11 bugs we shipped last year."
+
+[[pattern]]
+id = "filler-note"
+group = "filler"
+why = "The words before \"that\" can always go."
+weak_alone = true
+regex = ['''\b(?:it's|it is) (?:also )?(?:important|worth|crucial|essential|vital) (?:to (?:note|remember|mention|understand)|noting|mentioning|remembering)(?: that)?\b''']
+fix = "Start with what comes after \"that\"."
+before = "It is important to note that keys expire."
+after = "Keys expire."
+
+[[pattern]]
+id = "stacked-hedge"
+group = "filler"
+why = "Two hedges say no more than one."
+weak_alone = true
+regex = ['''\b(?:may|might|could|can) (?:potentially|possibly|perhaps)\b''', '''\b(?:may|might|could) (?:well )?be (?:considered|seen as|argued)\b''']
+fix = "Keep one hedge, or none if you know."
+before = "This could potentially break the build."
+after = "This can break the build."
+
+[[pattern]]
+id = "stiff-transition"
+group = "filler"
+why = "A connecting word at the start of a sentence that connects nothing."
+weak_alone = true
+regex = ['''(?:^|(?<=[.!?] ))(?:moreover|furthermore|additionally|notably|importantly|ultimately|overall|in conclusion|in summary|in essence),''']
+fix = "Remove it. If the sentences no longer fit together, fix their order."
+before = "Moreover, the parser is faster."
+after = "The parser is faster."
+
+[[pattern]]
+id = "stock-phrase"
+group = "filler"
+why = "Set phrases that take space and carry no content."
+weak_alone = true
+regex = ['''\bwhen it comes to\b''', '''\bat the end of the day\b''', '''\bat its core\b''', '''\ba (?:wide|broad|diverse) (?:range|array|variety) of\b''', '''\bin the world of\b''']
+fix = "Cut it, or name the things."
+before = "When it comes to speed, it wins."
+after = "It is faster."
+
+[[pattern]]
+id = "whether-you-are"
+group = "filler"
+why = "It tries to address everybody and so speaks to nobody."
+weak_alone = true
+regex = ['''\bwhether you're an? [^.!?]{1,60} or an? ''', '''\bwhether you are an? [^.!?]{1,60} or an? ''']
+fix = "Say who it is for."
+before = "Whether you're a beginner or a pro, it helps."
+after = "It is for people who know Git."
+
+[[pattern]]
+id = "decorative-emoji"
+group = "formatting"
+why = "Emoji as decoration before a heading or list item. Screen readers read each one aloud."
+kinds = ["heading", "item"]
+regex = ['''^[\U0001F680✨\U0001F525\U0001F4A1\U0001F3AF\U0001F31F\U0001F389\U0001F4AA\U0001F64C\U0001F4C8\U0001F511\U0001F48E]''']
+fix = "Remove the emoji."
+before = "- 🚀 Fast builds"
+after = "- Builds finish in 4 seconds"
+
+[[pattern]]
+id = "bold-lead-in"
+group = "formatting"
+why = "A list where each item starts with a bold label and a colon is a common chat layout."
+weak_alone = true
+markup = true
+kinds = ["item"]
+regex = ['''^\*\*[^*]{1,60}(?::\*\*|\*\*:)''']
+fix = "If the labels only repeat the text, write plain items or a paragraph."
+before = "- **Speed:** The build is fast."
+after = "- The build takes 4 seconds."
+
+[[pattern]]
+id = "bold-everywhere"
+group = "formatting"
+why = "When much is bold, nothing stands out."
+weak_alone = true
+markup = true
+kinds = ["paragraph", "item"]
+regex = ['''(?:\*\*[^*]{1,60}\*\*[^*]{1,200}){2}\*\*[^*]{1,60}\*\*''']
+fix = "Keep one bold phrase per section at most."
+before = "Use **tabs**, not **spaces**, in **every** file."
+after = "Use tabs in every file."
+
+[[pattern]]
+id = "em-dash"
+group = "formatting"
+why = "Fine on its own. Together with other signs, it often marks a tacked-on remark."
+weak_alone = true
+regex = ['''(?<=[\w)"'￼]) ?— ?(?=[\w("'￼])''']
+fix = "Use a comma, a colon or a new sentence."
+before = "The cache is small — and fast."
+after = "The cache is small and fast."
+
+[[pattern]]
+id = "curly-quotes"
+group = "formatting"
+why = "Normal in typeset text. In a plain Markdown file they can show that text was pasted."
+weak_alone = true
+regex = ['''[“”]''']
+fix = "Use straight quotes if the rest of the file does."
+before = "Set the mode to “strict”."
+after = "Set the mode to \"strict\"."
