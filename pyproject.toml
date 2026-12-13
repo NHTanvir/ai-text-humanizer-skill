@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-text-humanizer-skill"
+version = "0.1.0"
+description = "ai-text-humanizer-skill is a Python agent skill and offline linter that finds and fixes signs of AI writing in docs."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "NHTanvir" }]
+keywords = ["agent-skills", "claude-code", "ai-writing", "writing-tools", "markdown", "linter", "prose-lint", "humanize-ai-text", "ai-humanizer", "signs-of-ai-writing", "technical-writing", "pre-commit", "codex", "python"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.7"]
+
+[project.scripts]
+humanizer-lint = "ai_text_humanizer.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/NHTanvir/ai-text-humanizer-skill"
+
+[tool.hatch.build.targets.wheel]
+packages = ["skills/ai-text-humanizer/scripts/ai_text_humanizer"]
+
+[tool.pytest.ini_options]
+pythonpath = ["skills/ai-text-humanizer/scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["skills/ai-text-humanizer/scripts"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+ignore = ["E501"]
