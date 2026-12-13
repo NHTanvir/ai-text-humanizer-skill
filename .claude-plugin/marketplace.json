@@ -1,0 +1,7 @@
+{
+  "name": "ai-text-humanizer-skill",
+  "owner": { "name": "NHTanvir", "url": "https://github.com/NHTanvir" },
+  "plugins": [
+    { "name": "ai-text-humanizer", "source": "./", "description": "Find and fix signs of AI writing in Markdown, and check that a rewrite kept the facts.", "version": "0.1.0" }
+  ]
+}
