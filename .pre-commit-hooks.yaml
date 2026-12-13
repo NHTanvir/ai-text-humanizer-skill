@@ -1,0 +1,6 @@
+- id: humanizer-lint
+  name: humanizer-lint
+  description: Find signs of AI writing in Markdown files.
+  entry: humanizer-lint lint
+  language: python
+  files: \.(md|mdx|markdown)$
